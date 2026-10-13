@@ -5,8 +5,9 @@ Marketing site for **Pasdiu** — the client-work logistics hub for media creato
 ## What's in the box
 
 - `www/` — Nuxt 4 marketing site (Nuxt UI, Tailwind, @nuxt/content news, @nuxtjs/seo, i18n en/es).
-- `firebase/` — Hosting config + `submitForm` Cloud Function (zod validation, reCAPTCHA v3, Gmail SMTP via nodemailer).
+- `firebase/` — Hosting config + `submitForm` Cloud Function (zod validation, reCAPTCHA v3, email via the shared mtmcya-mailer).
 - `docs/architecture.md` — how the pieces fit together.
+- `docs/mtmcya-mailer.md` — rules for sending email (read before touching any email code).
 
 ## Quick start
 
@@ -47,11 +48,10 @@ Pricing is marketing copy spread across the pages, the i18n locale files, the ne
 ## Required secrets (before deploying functions)
 
 ```bash
-firebase functions:secrets:set GMAIL_USER
-firebase functions:secrets:set GMAIL_APP_PASSWORD
-firebase functions:secrets:set GMAIL_SENDER
 firebase functions:secrets:set RECAPTCHA_SECRET_KEY
 ```
+
+Email needs no secrets: `MAILER_URL` is committed in `firebase/functions/.env`, and access is granted to this project's runtime service account by an mtmcya-mailer admin (see `docs/mtmcya-mailer.md`).
 
 ## Deploy
 

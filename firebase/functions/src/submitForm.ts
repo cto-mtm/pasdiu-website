@@ -1,16 +1,15 @@
+import { randomUUID } from "node:crypto";
 import { onRequest } from "firebase-functions/v2/https";
 import { defineSecret } from "firebase-functions/params";
 import { logger } from "firebase-functions/v2";
 import { ZodError } from "zod";
 import formConfigs from "./models.js";
-import { createTransporter, formatFrom } from "./helpers/mailer.js";
+import { sendMail } from "./helpers/mailer.js";
 import { verifyRecaptcha } from "./helpers/recaptcha.js";
+import { toLocale } from "./helpers/locale.js";
 import { buildNotificationEmail } from "./templates/notificationEmail.js";
 import { buildConfirmationEmail } from "./templates/confirmationEmail.js";
 
-const GMAIL_USER = defineSecret("GMAIL_USER");
-const GMAIL_APP_PASSWORD = defineSecret("GMAIL_APP_PASSWORD");
-const GMAIL_SENDER = defineSecret("GMAIL_SENDER");
 const RECAPTCHA_SECRET_KEY = defineSecret("RECAPTCHA_SECRET_KEY");
 
 const ALLOWED_ORIGINS = [
@@ -27,7 +26,7 @@ export const submitForm = onRequest(
     cors: ALLOWED_ORIGINS,
     region: "us-central1",
     maxInstances: 10,
-    secrets: [GMAIL_USER, GMAIL_APP_PASSWORD, GMAIL_SENDER, RECAPTCHA_SECRET_KEY],
+    secrets: [RECAPTCHA_SECRET_KEY],
   },
   async (req, res) => {
     try {
@@ -36,11 +35,13 @@ export const submitForm = onRequest(
         return;
       }
 
-      const { formType, data, recaptchaToken } = (req.body ?? {}) as {
+      const { formType, data, recaptchaToken, locale: rawLocale } = (req.body ?? {}) as {
         formType?: string;
         data?: Record<string, unknown>;
         recaptchaToken?: string;
+        locale?: unknown;
       };
+      const locale = toLocale(rawLocale);
 
       const config = formType ? formConfigs[formType] : undefined;
       if (!formType || !config) {
@@ -79,52 +80,51 @@ export const submitForm = onRequest(
         throw err;
       }
 
-      let gmailUser = "";
-      let gmailPassword = "";
-      let gmailSender = "";
-      try {
-        gmailUser = GMAIL_USER.value();
-        gmailPassword = GMAIL_APP_PASSWORD.value();
-        gmailSender = GMAIL_SENDER.value();
-      } catch (err) {
-        logger.error("Failed to retrieve Gmail secrets from Secret Manager", { error: String(err) });
-        res.status(500).json({ success: false, error: "Email service credentials missing or inaccessible." });
+      // No submission is stored, so each accepted request is its own business event.
+      const submissionId = randomUUID();
+      const name = typeof parsed.name === "string" ? parsed.name : "Unknown";
+      const userEmail = typeof parsed.email === "string" && parsed.email ? parsed.email : undefined;
+
+      // Notification: destination is hardcoded in formConfigs; the visitor only ever goes in replyTo.
+      const notification = buildNotificationEmail(config, parsed, locale);
+      const notified = await sendMail({
+        to: config.notifyEmail,
+        fromName: "Pasdiu",
+        replyTo: userEmail,
+        subject: `${config.subject} — ${name.replace(/[\r\n]/g, " ")}`.slice(0, 200),
+        text: notification.text,
+        html: notification.html,
+        kind: formType,
+        idempotencyKey: `${formType}-${submissionId}`,
+      });
+
+      // The notification IS the submission (nothing else records it), so a refusal has to
+      // reach the visitor — otherwise their message is silently lost.
+      if (!notified.ok && notified.error !== "mailer_not_configured") {
+        logger.error("Notification email not accepted", { formType, status: notified.status, error: notified.error });
+        res.status(502).json({ success: false, error: "We couldn't deliver your message. Please try again shortly." });
         return;
       }
+      if (notified.ok && "mailId" in notified) {
+        logger.info("Notification email queued", { formType, mailId: notified.mailId });
+      }
 
-      const transporter = createTransporter(gmailUser, gmailPassword);
-      const from = formatFrom(gmailSender);
-
-      const name = typeof parsed.name === "string" ? parsed.name : "Unknown";
-      const subject = `${config.subject} — ${name.replace(/[\r\n]/g, "")}`;
-
-      try {
-        const userEmail = typeof parsed.email === "string" && parsed.email ? parsed.email : undefined;
-
-        await transporter.sendMail({
-          from,
-          to: config.notifyEmail,
-          replyTo: userEmail,
-          subject,
-          html: buildNotificationEmail(config, parsed),
+      // Confirmation to the submitter: fixed content only (see the template), best-effort.
+      if (userEmail) {
+        const confirmation = buildConfirmationEmail(config, locale);
+        const confirmed = await sendMail({
+          to: userEmail,
+          fromName: "Pasdiu",
+          replyTo: config.notifyEmail,
+          subject: confirmation.subject,
+          text: confirmation.text,
+          html: confirmation.html,
+          kind: `${formType}-confirmation`,
+          idempotencyKey: `${formType}-confirmation-${submissionId}`,
         });
-        logger.info("Notification email sent", { formType, to: config.notifyEmail });
-
-        if (userEmail) {
-          await transporter.sendMail({
-            from,
-            to: userEmail,
-            replyTo: gmailSender,
-            subject: config.confirmationSubject,
-            html: buildConfirmationEmail(config, parsed),
-          });
-          logger.info("Confirmation email sent", { formType, to: userEmail });
+        if (confirmed.ok && "mailId" in confirmed) {
+          logger.info("Confirmation email queued", { formType, mailId: confirmed.mailId });
         }
-      } catch (mailErr) {
-        const mailErrMsg = mailErr instanceof Error ? mailErr.message : String(mailErr);
-        logger.error("Failed to send email notification", { error: mailErrMsg, stack: mailErr instanceof Error ? mailErr.stack : undefined });
-        res.status(500).json({ success: false, error: "Failed to send email notification.", details: mailErrMsg });
-        return;
       }
 
       res.status(200).json({ success: true });

@@ -1,25 +1,40 @@
 import type { FormConfig } from "../models.js";
+import type { Locale } from "../helpers/locale.js";
 import { escapeHtml } from "../helpers/escapeHtml.js";
 
-/** Internal notification email: a centered card listing every submitted field matching the website dark theme. */
+const LANGUAGE_NAMES: Record<Locale, string> = { en: "English", es: "Spanish" };
+
+/**
+ * Internal notification email: a centered card listing every submitted field matching the website dark theme.
+ * Stays in English (it goes to our team); the visitor's site language is listed so replies can match it.
+ */
 export function buildNotificationEmail(
   config: FormConfig,
   data: Record<string, unknown>,
-): string {
-  const rows = [...config.requiredFields, ...config.optionalFields]
+  locale: Locale,
+): { html: string; text: string } {
+  const entries: [string, unknown][] = [...config.requiredFields, ...config.optionalFields]
     .filter((field) => data[field] !== undefined && data[field] !== "")
+    .map((field) => [field, data[field]]);
+  entries.push(["language", LANGUAGE_NAMES[locale]]);
+
+  const text = `${config.subject}\n\n${entries
+    .map(([label, value]) => `${label}:\n${String(value)}`)
+    .join("\n\n")}`;
+
+  const rows = entries
     .map(
-      (field, index, arr) => `
+      ([label, value], index, arr) => `
         <tr>
-          <td style="padding:12px 16px;border-bottom:${index === arr.length - 1 ? "none" : "1px solid #262626"};font-weight:600;color:#22d3ee;font-size:12px;text-transform:uppercase;letter-spacing:1px;vertical-align:top;width:140px;font-family:'B612 Mono',ui-monospace,SFMono-Regular,Consolas,monospace;">${escapeHtml(field)}</td>
-          <td style="padding:12px 16px;border-bottom:${index === arr.length - 1 ? "none" : "1px solid #262626"};color:#f5f5f5;font-size:14px;line-height:1.6;white-space:pre-wrap;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">${escapeHtml(data[field])}</td>
+          <td style="padding:12px 16px;border-bottom:${index === arr.length - 1 ? "none" : "1px solid #262626"};font-weight:600;color:#22d3ee;font-size:12px;text-transform:uppercase;letter-spacing:1px;vertical-align:top;width:140px;font-family:'B612 Mono',ui-monospace,SFMono-Regular,Consolas,monospace;">${escapeHtml(label)}</td>
+          <td style="padding:12px 16px;border-bottom:${index === arr.length - 1 ? "none" : "1px solid #262626"};color:#f5f5f5;font-size:14px;line-height:1.6;white-space:pre-wrap;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;">${escapeHtml(value)}</td>
         </tr>`,
     )
     .join("");
 
   const year = new Date().getFullYear();
 
-  return `<!DOCTYPE html>
+  const html = `<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -37,9 +52,8 @@ export function buildNotificationEmail(
                 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
                   <tr>
                     <td align="left">
-                      <a href="https://pasdiu.com" style="text-decoration:none;display:inline-flex;align-items:center;">
-                        <img src="https://pasdiu.com/images/logo-white.svg" alt="Pasdiu Logo" width="28" height="28" style="display:inline-block;vertical-align:middle;margin-right:10px;border:0;outline:none;" />
-                        <span style="font-family:'B612 Mono',ui-monospace,SFMono-Regular,Consolas,'Courier New',monospace;font-size:18px;font-weight:700;color:#ffffff;letter-spacing:1.5px;vertical-align:middle;">PASDIU</span>
+                      <a href="https://pasdiu.com" style="text-decoration:none;">
+                        <span style="font-family:'B612 Mono',ui-monospace,SFMono-Regular,Consolas,'Courier New',monospace;font-size:18px;font-weight:700;color:#ffffff;letter-spacing:1.5px;">PASDIU</span>
                       </a>
                     </td>
                     <td align="right">
@@ -86,4 +100,6 @@ export function buildNotificationEmail(
     </table>
   </body>
 </html>`;
+
+  return { html, text };
 }

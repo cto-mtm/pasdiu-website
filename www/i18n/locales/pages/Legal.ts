@@ -20,7 +20,7 @@ export default {
       subtitle:
         'What we collect on pasdiu.com, why we process it, who we share it with, and how to exercise your rights.',
       updatedLabel: 'Last updated',
-      updatedDate: 'September 23, 2026',
+      updatedDate: 'September 29, 2026',
 
       summaryTitle: 'At a glance',
       summaryNote:
@@ -82,13 +82,13 @@ export default {
       sharing1:
         'Google (Firebase Hosting, Cloud Functions, Analytics, reCAPTCHA Enterprise) — site hosting, form processing, measurement, and abuse prevention.',
       sharing2:
-        'Google Workspace (Gmail) — delivery of notification and confirmation emails.',
+        'Amazon Web Services (Amazon SES), through MTM’s shared email service — delivery of notification and confirmation emails.',
       sharing3:
         'MTM CYA Corp and its authorised personnel — support, administration, and commercial management, as described above.',
       sharingOther:
         'We may also disclose data where strictly necessary to comply with a legal obligation or a valid request from a competent authority, to establish or defend legal claims, or in connection with a merger, acquisition, or corporate reorganisation — in which case we would tell you before your data became subject to a different policy.',
       sharingTransfer:
-        'These providers may process data outside the EEA, principally in the United States. Google relies on the European Commission’s Standard Contractual Clauses and on the EU-U.S. Data Privacy Framework for those transfers. MTM, as a U.S. entity, processes data in the United States under the same contractual safeguards.',
+        'These providers may process data outside the EEA, principally in the United States. Google and Amazon Web Services rely on the European Commission’s Standard Contractual Clauses and on the EU-U.S. Data Privacy Framework for those transfers. MTM, as a U.S. entity, processes data in the United States under the same contractual safeguards.',
 
       cookiesTitle: 'Cookies and similar technologies',
       cookiesBody:
@@ -306,7 +306,7 @@ export default {
       subtitle:
         'Qué datos recogemos en pasdiu.com, por qué los tratamos, con quién los compartimos y cómo puedes ejercer tus derechos.',
       updatedLabel: 'Última actualización',
-      updatedDate: '23 de septiembre de 2026',
+      updatedDate: '29 de septiembre de 2026',
 
       summaryTitle: 'En resumen',
       summaryNote:
@@ -368,13 +368,13 @@ export default {
       sharing1:
         'Google (Firebase Hosting, Cloud Functions, Analytics, reCAPTCHA Enterprise) — alojamiento del sitio, procesamiento del formulario, medición y protección antifraude.',
       sharing2:
-        'Google Workspace (Gmail) — entrega de los correos de notificación y de confirmación.',
+        'Amazon Web Services (Amazon SES), a través del servicio de correo compartido de MTM — entrega de los correos de notificación y de confirmación.',
       sharing3:
         'MTM CYA Corp y su personal autorizado — soporte, administración y gestión comercial, según se describe más arriba.',
       sharingOther:
         'Además, podemos comunicar datos cuando sea estrictamente necesario para cumplir una obligación legal o un requerimiento válido de una autoridad competente, para ejercer o defender reclamaciones, o en el marco de una fusión, adquisición o reestructuración societaria —en cuyo caso te informaríamos antes de que tus datos queden sujetos a una política distinta.',
       sharingTransfer:
-        'Estos proveedores pueden tratar datos fuera del EEE, principalmente en los Estados Unidos. Google se acoge a las Cláusulas Contractuales Tipo aprobadas por la Comisión Europea y al EU-U.S. Data Privacy Framework para dichas transferencias. MTM, como entidad estadounidense, trata los datos en Estados Unidos con las mismas garantías contractuales.',
+        'Estos proveedores pueden tratar datos fuera del EEE, principalmente en los Estados Unidos. Google y Amazon Web Services se acogen a las Cláusulas Contractuales Tipo aprobadas por la Comisión Europea y al EU-U.S. Data Privacy Framework para dichas transferencias. MTM, como entidad estadounidense, trata los datos en Estados Unidos con las mismas garantías contractuales.',
 
       cookiesTitle: 'Cookies y tecnologías similares',
       cookiesBody:

@@ -8,6 +8,10 @@ Marketing website for **Pasdiu** — the client-work logistics hub for media cre
 - `firebase/` — Firebase Hosting config + Cloud Functions
 - `docs/` — Internal documentation
 
+## Email
+
+All email goes through the shared mtmcya-mailer via `sendMail()` in `firebase/functions/src/helpers/mailer.ts`. Read `docs/mtmcya-mailer.md` before writing or changing any email code. Never add SMTP, nodemailer, or other mail SDKs.
+
 ## Development
 
 - **Do not** run `nuxi build`, `npm run build`, or any build commands unless explicitly asked.

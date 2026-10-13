@@ -31,9 +31,9 @@ async function onSubmit() {
   let recaptchaToken: string | undefined
   try {
     recaptchaToken = await getRecaptchaToken('contact_form')
-  } catch (err) {
+  } catch {
     status.value = 'error'
-    errorMessage.value = err instanceof Error ? err.message : 'reCAPTCHA verification failed to load.'
+    errorMessage.value = t('Contact.form.errors.recaptcha')
     return
   }
 
@@ -59,8 +59,17 @@ async function onSubmit() {
     form.message = ''
   } else {
     status.value = 'error'
-    errorMessage.value = result.error ?? ''
+    errorMessage.value = t(`Contact.form.errors.${errorKeyFor(result.status)}`)
   }
+}
+
+// The server's error strings are English and developer-facing; pick a translated hint by status instead.
+function errorKeyFor(httpStatus?: number) {
+  if (httpStatus === 0) return 'network'
+  if (httpStatus === 403) return 'recaptcha'
+  if (httpStatus === 400) return 'invalid'
+  if (httpStatus === 502) return 'delivery'
+  return 'server'
 }
 </script>
 

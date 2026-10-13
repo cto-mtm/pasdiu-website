@@ -26,7 +26,14 @@ const sampleData = {
 };
 
 mkdirSync(previewDir, { recursive: true });
-writeFileSync(join(previewDir, "notification.html"), buildNotificationEmail(config, sampleData));
-writeFileSync(join(previewDir, "confirmation.html"), buildConfirmationEmail(config, sampleData));
+const notification = buildNotificationEmail(config, sampleData, "es");
+writeFileSync(join(previewDir, "notification.html"), notification.html);
+writeFileSync(join(previewDir, "notification.txt"), notification.text);
 
-console.log(`✓ Wrote preview/notification.html and preview/confirmation.html`);
+for (const locale of ["en", "es"]) {
+  const confirmation = buildConfirmationEmail(config, locale);
+  writeFileSync(join(previewDir, `confirmation.${locale}.html`), confirmation.html);
+  writeFileSync(join(previewDir, `confirmation.${locale}.txt`), confirmation.text);
+}
+
+console.log(`✓ Wrote preview/notification.{html,txt} and preview/confirmation.{en,es}.{html,txt}`);

@@ -8,7 +8,6 @@ node_modules/
 firebase-debug.log
 firebase-debug.*.log
 
-# Local secrets & env files
-.env
+# Local secrets & env files. `.env` itself is committed: it only holds MAILER_URL, which is not a secret.
 .env.*
 !.env.example
