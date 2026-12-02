@@ -2,7 +2,7 @@
   "name": "pasdiu-www-functions",
   "description": "Cloud Functions for the Pasdiu website forms",
   "engines": {
-    "node": "20"
+    "node": "22"
   },
   "main": "lib/index.js",
   "scripts": {
